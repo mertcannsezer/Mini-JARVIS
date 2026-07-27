@@ -1,8 +1,11 @@
-import customtkinter as ctk
 import threading
+import time
+from tracemalloc import start
+import customtkinter as ctk
 
 from modules.sidebar import Sidebar
-from modules.ai import ask_gemini
+from modules.ai import stream_ai
+from modules.chat import ChatArea
 
 
 class JarvisGUI(ctk.CTk):
@@ -20,30 +23,19 @@ class JarvisGUI(ctk.CTk):
 
     def build_ui(self):
 
-        # =========================
-        # SOL PANEL
-        # =========================
+        # ---------------- Sol Panel ----------------
 
         self.sidebar = Sidebar(self)
         self.sidebar.pack(side="left", fill="y")
 
-        # =========================
-        # SAĞ PANEL
-        # =========================
+        # ---------------- Sağ Panel ----------------
 
         self.right = ctk.CTkFrame(
             self,
             fg_color="#081A13",
             corner_radius=0
         )
-
-        self.right.pack(
-            side="left",
-            fill="both",
-            expand=True
-        )
-
-        # Başlık
+        self.right.pack(side="left", fill="both", expand=True)
 
         self.title_label = ctk.CTkLabel(
             self.right,
@@ -51,30 +43,18 @@ class JarvisGUI(ctk.CTk):
             font=("Arial", 28, "bold"),
             text_color="#59FF9A"
         )
+        self.title_label.pack(pady=(30, 20))
 
-        self.title_label.pack(pady=(20, 10))
-
-        # Sohbet
-
-        self.chat = ctk.CTkTextbox(
-            self.right,
-            font=("Consolas", 16),
-            corner_radius=15
-        )
+        self.chat = ChatArea(self.right)
 
         self.chat.pack(
             fill="both",
             expand=True,
             padx=20,
-            pady=(0, 20)
-        )
+            pady=(20, 20)
+)
 
-        self.chat.insert(
-            "end",
-            "🤖 Mini JARVIS başlatıldı...\n\n"
-        )
-
-        # Alt Panel
+        # ---------------- Alt Panel ----------------
 
         self.bottom = ctk.CTkFrame(
             self.right,
@@ -104,21 +84,20 @@ class JarvisGUI(ctk.CTk):
             lambda event: self.send_message()
         )
 
-        self.send = ctk.CTkButton(
+        self.send_button = ctk.CTkButton(
             self.bottom,
             text="Gönder",
             width=120,
             height=45,
-            corner_radius=15,
             command=self.send_message
         )
 
-        self.send.pack(
+        self.send_button.pack(
             side="left",
             padx=(10, 0)
         )
 
-    # ===================================
+    # ====================================================
 
     def send_message(self):
 
@@ -127,12 +106,7 @@ class JarvisGUI(ctk.CTk):
         if not message:
             return
 
-        self.chat.insert(
-            "end",
-            f"👤 Sen:\n{message}\n\n"
-        )
-
-        self.chat.see("end")
+        self.chat.add_user(message)
 
         self.entry.delete(0, "end")
 
@@ -142,24 +116,31 @@ class JarvisGUI(ctk.CTk):
             daemon=True
         ).start()
 
-    # ===================================
+    # ====================================================
 
     def get_ai_response(self, message):
+        start = time.perf_counter()
+        bubble_holder = {}
 
-        answer = ask_gemini(message)
+        def create():
+            bubble_holder["bubble"] = self.chat.add_ai("")
+
+        self.after(0, create)
+
+        while "bubble" not in bubble_holder:
+            threading.Event().wait(0.01)
+
+        ai_bubble = bubble_holder["bubble"]
+
+        for chunk in stream_ai(message):
+            self.after(
+                0,
+                lambda c=chunk: ai_bubble.append(c)
+            )
+
+        elapsed = time.perf_counter() - start
 
         self.after(
             0,
-            lambda: self.show_response(answer)
+            lambda t=elapsed: self.sidebar.set_latency(t)
         )
-
-    # ===================================
-
-    def show_response(self, answer):
-
-        self.chat.insert(
-            "end",
-            f"🤖 JARVIS:\n{answer}\n\n"
-        )
-
-        self.chat.see("end")

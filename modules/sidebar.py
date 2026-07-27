@@ -1,3 +1,4 @@
+import os
 import customtkinter as ctk
 from datetime import datetime
 
@@ -77,15 +78,98 @@ class Sidebar(ctk.CTkFrame):
         self.mic_button.pack(pady=20)
 
         # ------------------------
-        # Boş Alan
+        # Versiyon
         # ------------------------
 
-        self.space = ctk.CTkFrame(
+        ctk.FontManager.load_font(
+            os.path.join("assets", "fonts", "Caveat-Regular.ttf")
+        )
+
+        self.version_frame = ctk.CTkFrame(
             self,
             fg_color="transparent"
         )
 
-        self.space.pack(expand=True, fill="both")
+        self.version_frame.pack(expand=True)
+
+        self.version_title = ctk.CTkLabel(
+            self.version_frame,
+            text="MINI JARVIS",
+            font=("Arial", 20, "bold"),
+            text_color="white"
+        )
+
+        self.version_title.pack()
+
+        self.version = ctk.CTkLabel(
+            self.version_frame,
+            text="v1.1",
+            font=("Caveat", 70),
+            text_color="#39FF88"
+        )
+
+        self.line = ctk.CTkFrame(
+        self.version_frame,
+            width=120,
+            height=2,
+            fg_color="#39FF88"
+        )
+
+        self.version.pack(pady=(0, 8))
+        self.line.pack(pady=(1, 0))
+        
+        # ------------------------
+        # Status Panel
+        # ------------------------
+
+        self.status_card = ctk.CTkFrame(
+            self,
+            width=260,
+            corner_radius=20,
+            fg_color="#112C21"
+        )
+
+        self.status_card.pack(pady=(25, 10), padx=15, fill="x")
+
+        self.status_title = ctk.CTkLabel(
+        self.status_card,
+            text="SYSTEM STATUS",
+            font=("Arial", 16, "bold"),
+            text_color="#59FF9A"
+        )
+        self.status_title.pack(pady=(12, 8))
+
+        self.status = ctk.CTkLabel(
+            self.status_card,
+            text="🟢 ONLINE",
+            font=("Consolas", 15, "bold"),
+            text_color="#59FF9A"
+        )
+        self.status.pack()
+
+        self.model = ctk.CTkLabel(
+            self.status_card,
+            text="Model : qwen2.5:7b",
+            font=("Consolas", 14),
+            text_color="white"
+        )
+        self.model.pack(pady=(8, 0))
+
+        self.version_info = ctk.CTkLabel(
+        self.status_card,
+            text="Version : v1.1",
+            font=("Consolas", 14),
+            text_color="#59FF9A"
+        )
+        self.version_info.pack()
+
+        self.latency = ctk.CTkLabel(
+            self.status_card,
+            text="Latency : --",
+            font=("Consolas", 14),
+            text_color="white"
+        )
+        self.latency.pack(pady=(0, 12))
 
         # ------------------------
         # Saat Kartı
@@ -124,11 +208,18 @@ class Sidebar(ctk.CTkFrame):
         now = datetime.now()
 
         self.clock.configure(
-            text=now.strftime("%H:%M:%S")
-        )
+        text=now.strftime("%H:%M:%S")
+    )
 
         self.date.configure(
-            text=now.strftime("%d.%m.%Y")
-        )
+        text=now.strftime("%d.%m.%Y")
+    )
 
         self.after(1000, self.update_clock)
+
+
+    def set_latency(self, seconds: float):
+
+        self.latency.configure(
+        text=f"Latency : {seconds:.2f} s"
+    )
