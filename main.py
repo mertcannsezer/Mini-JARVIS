@@ -1,18 +1,5 @@
-import customtkinter as ctk
-from modules.gui import JarvisGUI
-from modules.database import Database
-
-db = Database()
-print("Database hazır.")
-db.close()
-
-def main():
-    ctk.set_appearance_mode("dark")
-    ctk.set_default_color_theme("green")
-
-    app = JarvisGUI()
-    app.mainloop()
-
+from modules.auth_window import AuthWindow
 
 if __name__ == "__main__":
-    main()
+    app = AuthWindow()
+    app.mainloop()

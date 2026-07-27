@@ -1,8 +1,8 @@
 import threading
 import time
-from tracemalloc import start
 import customtkinter as ctk
 
+from tracemalloc import start
 from modules.sidebar import Sidebar
 from modules.ai import stream_ai
 from modules.chat import ChatArea
@@ -10,8 +10,10 @@ from modules.chat import ChatArea
 
 class JarvisGUI(ctk.CTk):
 
-    def __init__(self):
+    def __init__(self, user=None):
         super().__init__()
+
+        self.user = user
 
         self.title("Mini JARVIS")
         self.geometry("1500x850")
